@@ -18,36 +18,6 @@ Built with pure HTML, CSS & JavaScript — no frameworks, no build step.
 
 ---
 
-## ⚙️ Before Going Live
-
-### 1. Add Your WhatsApp Number
-In `cart.html`, find:
-```js
-const shopPhone = '91XXXXXXXXXX';
-```
-Replace with your number in international format (no `+`, no spaces). E.g. `918007915331`
-
-### 2. Swap the Brand Name
-Search and replace `Herbal Luxe` in both HTML files with your brand name.
-
-### 3. Add Real Product Images
-Product cards currently use CSS colour gradients as placeholders.  
-To add real photos, replace each `<div class="pimg ...">` with:
-```html
-<img src="your-photo.jpg" alt="Product Name" style="width:100%;height:180px;object-fit:cover;">
-```
-
----
-
-## 🚀 Deploy to GitHub Pages
-
-1. Create a **public** repo on GitHub
-2. Upload all 4 files (+ your images) to the root
-3. **Settings → Pages → Source → Deploy from branch → main / root → Save**
-4. Live in ~60 seconds ✅
-
----
-
 ## ✨ Features
 
 - 🛍️ Product catalog with 6 categories
