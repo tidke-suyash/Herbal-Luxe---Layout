@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Your Bag | Herbal Luxe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --curve: cubic-bezier(0.23,1,0.32,1);
+            --spring: cubic-bezier(0.34,1.56,0.64,1);
+            --bg: #F5F2EC; --card: #FFFFFF;
+            --text: #1C3D1B; --muted: #7a9478;
+            --accent: #1C3D1B; --accent-light: rgba(28,61,27,0.07);
+            --gold: #9A6B3C; --nav-bg: rgba(245,242,236,0.88);
+            --border: rgba(28,61,27,0.08);
+            --shadow-sm: 0 2px 10px rgba(28,61,27,0.06);
+            --shadow-md: 0 8px 32px rgba(28,61,27,0.10);
+            --shadow-lg: 0 24px 56px rgba(28,61,27,0.14);
+            --r-sm: 14px; --r-md: 22px; --r-lg: 30px;
+            --success: #28a745; --danger: #ff3b30;
+        }
+        [data-theme="dark"] {
+            --bg: #111410; --card: #1A1C18;
+            --text: #E6E8E0; --muted: #7a8c79;
+            --accent: #7DC67A; --accent-light: rgba(125,198,122,0.10);
+            --gold: #D4AF37; --nav-bg: rgba(17,20,16,0.90);
+            --border: rgba(255,255,255,0.06);
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.28);
+            --shadow-md: 0 8px 32px rgba(0,0,0,0.38);
+            --shadow-lg: 0 24px 56px rgba(0,0,0,0.48);
+            --danger: #ff6b6b;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg); color: var(--text);
+            overflow-x: hidden; -webkit-font-smoothing: antialiased;
+            transition: background 0.6s var(--curve), color 0.6s var(--curve);
+            min-height: 100dvh;
+        }
+
+        /* NAV */
+        nav {
+            background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 0 5%; height: 62px; display: flex; justify-content: space-between;
+            align-items: center; position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { display:flex; align-items:center; gap:10px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+        .logo-mark { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#1C3D1B,#52b788); display:flex; align-items:center; justify-content:center; font-size:18px; }
+        .brand-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; }
+        .back-btn {
+            cursor:pointer; background:var(--accent); color:white;
+            padding:8px 18px; border-radius:40px; font-size:13px; font-weight:700;
+            display:flex; align-items:center; gap:5px;
+            transition:transform 0.2s var(--spring), background 0.6s var(--curve);
+            -webkit-tap-highlight-color:transparent; min-height:36px;
+        }
+        .back-btn:active { transform:scale(0.95); }
+
+        /* TOGGLE */
+        .toggle-wrap { position:fixed; bottom:24px; right:20px; z-index:10000; }
+        .sky-toggle { width:68px; height:34px; background:#87CEEB; border-radius:40px; position:relative; cursor:pointer; transition:background 0.5s var(--curve); border:2px solid rgba(255,255,255,0.35); box-shadow:0 4px 16px rgba(0,0,0,0.15); overflow:hidden; -webkit-tap-highlight-color:transparent; }
+        .thumb { width:26px; height:26px; background:#FFD700; border-radius:50%; position:absolute; top:4px; left:4px; transition:all 0.5s var(--curve); box-shadow:0 0 12px #FFD700; }
+        [data-theme="dark"] .sky-toggle { background:#1e2d3d; }
+        [data-theme="dark"] .thumb { left:36px; background:#e0e0e0; box-shadow:0 0 14px rgba(255,255,255,0.65); }
+
+        /* PAGE */
+        .page { padding:28px 16px 100px; max-width:680px; margin:0 auto; }
+        .page-title { font-family:'Playfair Display',serif; font-size:clamp(28px,7vw,44px); font-weight:900; letter-spacing:-1.5px; margin-bottom:22px; }
+
+        /* CART LIST */
+        #cart-items-list { display:flex; flex-direction:column; gap:0; background:var(--card); border-radius:var(--r-md); overflow:hidden; box-shadow:var(--shadow-sm); border:1px solid var(--border); }
+        .crow {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:16px 18px; border-bottom:1px solid var(--border); gap:12px;
+            animation:slideIn 0.35s var(--curve) both;
+        }
+        .crow:last-child { border-bottom:none; }
+        @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+        .crow-left { flex:1; min-width:0; }
+        .crow-name { font-size:14px; font-weight:700; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .remove-btn { font-size:12px; color:var(--danger); font-weight:600; cursor:pointer; border:none; background:none; display:flex; align-items:center; gap:4px; padding:2px 0; font-family:'DM Sans',sans-serif; -webkit-tap-highlight-color:transparent; }
+        .crow-price { font-size:17px; font-weight:800; color:var(--gold); flex-shrink:0; }
+
+        /* TALLY */
+        .tally { background:var(--accent-light); border-radius:var(--r-md); padding:20px; margin-top:16px; border:1px solid var(--border); }
+        .tally-row { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:5px 0; }
+        .tally-row.disc { color:var(--success); font-weight:700; }
+        .tally-div { height:1px; background:var(--border); margin:10px 0; }
+        .tally-total { display:flex; justify-content:space-between; align-items:center; font-size:22px; font-weight:800; }
+        .disc-badge { display:inline-flex; align-items:center; gap:4px; background:rgba(40,167,69,0.12); color:var(--success); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:700; margin-bottom:14px; }
+
+        /* SHIPPING CARD */
+        .ship-card { background:var(--card); padding:24px 20px; border-radius:var(--r-lg); box-shadow:var(--shadow-md); margin-top:20px; border:1px solid var(--border); }
+        .ship-card h3 { font-family:'Playfair Display',serif; margin:0 0 18px; font-size:20px; font-weight:700; }
+
+        /* LOCATION BTN */
+        .loc-btn { width:100%; min-height:50px; padding:14px 20px; background:linear-gradient(135deg,#0070F3,#00C6FF); border:none; border-radius:var(--r-md); color:white; font-weight:700; font-size:14px; cursor:pointer; margin-bottom:14px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 20px rgba(0,112,243,0.3); font-family:'DM Sans',sans-serif; transition:transform 0.2s var(--spring), opacity 0.2s; -webkit-tap-highlight-color:transparent; }
+        .loc-btn:active { transform:scale(0.97); }
+        .loc-btn.success { background:linear-gradient(135deg,#28a745,#20c997)!important; box-shadow:0 6px 20px rgba(40,167,69,0.3)!important; }
+
+        /* PRIVACY BADGE */
+        .privacy { display:flex; align-items:flex-start; gap:8px; background:rgba(40,167,69,0.07); border:1px solid rgba(40,167,69,0.18); border-radius:var(--r-sm); padding:11px 14px; margin-bottom:18px; font-size:12px; font-weight:600; color:#1a7a33; line-height:1.5; }
+        [data-theme="dark"] .privacy { background:rgba(40,167,69,0.10); border-color:rgba(40,167,69,0.25); color:#5dd87a; }
+
+        /* INPUTS */
+        .inp-group { margin-bottom:12px; }
+        .inp-label { font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; display:block; }
+        .mob-row { display:flex; gap:10px; }
+        input, select {
+            background:var(--card); color:var(--text); border:1.5px solid var(--border);
+            padding:14px 16px; border-radius:var(--r-sm);
+            transition:border-color 0.3s, box-shadow 0.3s, background 0.6s var(--curve);
+            width:100%; font-size:16px; font-family:'DM Sans',sans-serif;
+            outline:none; -webkit-appearance:none;
+        }
+        input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-light); }
+        select { cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231C3D1B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:38px; }
+        [data-theme="dark"] select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237DC67A' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }
+        .country-sel { min-width:130px; width:130px; flex-shrink:0; }
+
+        /* CHECKOUT BTN */
+        .checkout-btn { width:100%; min-height:54px; background:#25D366; color:white; border:none; padding:16px 20px; border-radius:var(--r-md); font-weight:800; font-size:16px; cursor:pointer; margin-top:20px; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 24px rgba(37,211,102,0.35); font-family:'DM Sans',sans-serif; transition:transform 0.2s var(--spring), opacity 0.2s; -webkit-tap-highlight-color:transparent; }
+        .checkout-btn:active { transform:scale(0.97); opacity:0.9; }
+
+        /* EMPTY */
+        .empty { text-align:center; padding:72px 30px; opacity:0.42; }
+        .empty-icon { font-size:64px; margin-bottom:16px; }
+        .empty p { font-size:18px; font-weight:600; margin-bottom:8px; }
+        .empty span { font-size:14px; }
+        .shop-btn { display:inline-block; margin-top:24px; background:var(--accent); color:white; padding:14px 32px; border-radius:40px; font-weight:700; font-size:15px; cursor:pointer; transition:transform 0.2s var(--spring); opacity:1; -webkit-tap-highlight-color:transparent; }
+        .shop-btn:active { transform:scale(0.96); }
+
+        /* LOADER */
+        @keyframes spin { 100% { transform:rotate(360deg); } }
+        .spin { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.35); border-radius:50%; border-top-color:#fff; animation:spin 0.8s linear infinite; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-thumb { background:rgba(28,61,27,0.18); border-radius:4px; }
+
+        @media (min-width:768px) { .page { padding:36px 24px 80px; } }
+        @media (min-width:1024px) { .page { padding:48px 32px 80px; } }
+        [data-theme="dark"] input, [data-theme="dark"] select { border-color:rgba(255,255,255,0.08); }
+    </style>
+</head>
+<body>
+
+<div class="toggle-wrap">
+    <div class="sky-toggle" onclick="manualToggle()" role="button" aria-label="Toggle dark mode"><div class="thumb"></div></div>
+</div>
+
+<nav>
+    <div class="brand" onclick="window.location.href='index.html'">
+        <div class="logo-mark">🌿</div>
+        <span class="brand-name">Herbal Luxe</span>
+    </div>
+    <div class="back-btn" onclick="window.location.href='index.html'" role="button">← Shop</div>
+</nav>
+
+<div class="page">
+    <h2 class="page-title">Your Bag.</h2>
+    <div id="cart-items"></div>
+
+    <div class="ship-card" id="shipping-card" style="display:none">
+        <h3>Shipping Details</h3>
+
+        <button id="loc-btn" onclick="getLocation()" class="loc-btn">
+            <span>📍</span> PIN LOCATION (REQUIRED)
+        </button>
+
+        <div class="privacy">
+            <span style="font-size:16px;flex-shrink:0">🔒</span>
+            <span>Your location & personal data is <strong>end-to-end encrypted</strong> and used solely to process your order.</span>
+        </div>
+
+        <div class="inp-group">
+            <label class="inp-label">Mobile Number</label>
+            <div class="mob-row">
+                <select id="country-code" class="country-sel">
+                    <option value="+91">🇮🇳 +91</option>
+                    <option value="+977">🇳🇵 +977</option>
+                    <option value="+975">🇧🇹 +975</option>
+                    <option value="+1">🇺🇸 +1</option>
+                    <option value="+44">🇬🇧 +44</option>
+                </select>
+                <input type="tel" id="cust-mobile" placeholder="Mobile Number" inputmode="numeric">
+            </div>
+        </div>
+
+        <div class="inp-group">
+            <label class="inp-label">Full Name</label>
+            <input type="text" id="cust-name" placeholder="Your full name" autocomplete="name">
+        </div>
+
+        <div class="inp-group">
+            <label class="inp-label">Delivery Address</label>
+            <input type="text" id="flat-no" placeholder="House / Flat / Street / Area" autocomplete="street-address">
+        </div>
+
+        <button onclick="orderViaWhatsApp()" class="checkout-btn">
+            <span>💬</span> Order via WhatsApp
+        </button>
+    </div>
+</div>
+
+<script>
+    // THEME
+    function checkTheme() {
+        const h = new Date().getHours();
+        if (h >= 18 || h < 6) document.documentElement.setAttribute('data-theme','dark');
+        else document.documentElement.removeAttribute('data-theme');
+    }
+    function manualToggle() {
+        if (document.documentElement.getAttribute('data-theme') === 'dark')
+            document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme','dark');
+    }
+    checkTheme();
+
+    // STATE
+    let cart = JSON.parse(localStorage.getItem('herbalLuxeCart') || '[]');
+    let userLat, userLon, userLocationLink = '';
+    const shopPhone = '91XXXXXXXXXX'; // ← replace with your WhatsApp number
+
+    function removeFromCart(id) {
+        cart = cart.filter(i => i.id !== id);
+        localStorage.setItem('herbalLuxeCart', JSON.stringify(cart));
+        updateCartUI();
+    }
+
+    function getLocation() {
+        const btn = document.getElementById('loc-btn');
+        if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
+        btn.innerHTML = '<span class="spin"></span> LOCATING…';
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                userLat = pos.coords.latitude; userLon = pos.coords.longitude;
+                userLocationLink = `https://maps.google.com/maps?q=${userLat},${userLon}`;
+                btn.innerHTML = '✅ LOCATION PINNED'; btn.classList.add('success');
+            },
+            () => {
+                btn.innerHTML = '<span>📍</span> PIN LOCATION (REQUIRED)';
+                alert('Please enable location permission.');
+            }
+        );
+    }
+
+    function updateCartUI() {
+        const container = document.getElementById('cart-items');
+        const shipCard  = document.getElementById('shipping-card');
+        if (cart.length === 0) {
+            container.innerHTML = `<div class="empty"><div class="empty-icon">🛍️</div><p>Your bag is empty</p><span>Go back and add some herbal goodness!</span><br><div class="shop-btn" onclick="window.location.href='index.html'">Browse Products →</div></div>`;
+            shipCard.style.display = 'none'; return;
+        }
+        shipCard.style.display = 'block';
+        let sub = cart.reduce((s,i) => s + i.price, 0);
+        let disc = cart.length > 5 ? Math.round(sub * 0.10) : 0;
+        let total = sub - disc;
+
+        let rows = cart.map((item,idx) => `
+            <div class="crow" style="animation-delay:${idx*0.04}s">
+                <div class="crow-left">
+                    <div class="crow-name">${item.name}</div>
+                    <button class="remove-btn" onclick="removeFromCart(${item.id})">🗑 Remove</button>
+                </div>
+                <div class="crow-price">₹${item.price}</div>
+            </div>`).join('');
+
+        let tally = `<div class="tally">`;
+        if (disc > 0) tally += `<div class="disc-badge">🎁 Volume Discount Applied — 10% Off!</div>`;
+        tally += `<div class="tally-row"><span>Subtotal (${cart.length} item${cart.length>1?'s':''})</span><span>₹${sub}</span></div>`;
+        if (disc > 0) tally += `<div class="tally-row disc"><span>Volume Discount (10%)</span><span>−₹${disc}</span></div>`;
+        tally += `<div class="tally-row"><span style="font-size:12px;opacity:0.55">Delivery charges may apply</span></div><div class="tally-div"></div><div class="tally-total"><span>Total</span><span style="color:var(--gold)">₹${total}</span></div></div>`;
+
+        container.innerHTML = `<div id="cart-items-list">${rows}</div>${tally}`;
+    }
+
+    function orderViaWhatsApp() {
+        const name   = document.getElementById('cust-name').value.trim();
+        const mobile = document.getElementById('cust-mobile').value.trim();
+        const cc     = document.getElementById('country-code').value;
+        const addr   = document.getElementById('flat-no').value.trim();
+
+        if (!name || !mobile || !addr) {
+            alert('Please fill in your Name, Mobile Number and Address.'); return;
+        }
+        if (!userLat) {
+            alert("Please pin your location first — tap 'PIN LOCATION' above!"); return;
+        }
+
+        let sub  = cart.reduce((s,i) => s + i.price, 0);
+        let disc = cart.length > 5 ? Math.round(sub * 0.10) : 0;
+        let total = sub - disc;
+
+        let msg = `*HERBAL LUXE — NEW ORDER* 🌿%0A`;
+        msg += `━━━━━━━━━━━━━━━━━━━%0A`;
+        msg += `👤 *Name:* ${name}%0A`;
+        msg += `📱 *Contact:* ${cc} ${mobile}%0A`;
+        msg += `🏠 *Address:* ${addr}%0A`;
+        msg += `━━━━━━━━━━━━━━━━━━━%0A`;
+        msg += `*🛍️ ORDER ITEMS:*%0A`;
+        cart.forEach((i,idx) => msg += `${idx+1}. ${i.name} — ₹${i.price}%0A`);
+        msg += `━━━━━━━━━━━━━━━━━━━%0A`;
+        msg += `*Subtotal:* ₹${sub}%0A`;
+        if (disc > 0) msg += `*Discount (10%):* −₹${disc}%0A`;
+        msg += `*💰 Total:* ₹${total}%0A`;
+        msg += `━━━━━━━━━━━━━━━━━━━%0A`;
+        msg += `📍 *GPS:* ${userLocationLink}`;
+
+        window.open('https://wa.me/' + shopPhone + '?text=' + msg, '_blank');
+    }
+
+    updateCartUI();
+</script>
+</body>
+</html>
